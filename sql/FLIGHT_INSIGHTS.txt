@@ -1,0 +1,184 @@
+
+🔎 Investigation 1: When Do Delays Happen?
+Business question: Does the scheduled departure time of a flight relate to how often it gets delayed?
+
+Q:Why FLOOR(SCHEDULED_DEPARTURE / 100)?
+
+INSIGHT: Delays become progressively more frequent and severe through the day, peaking around 20:00, before declining later at night. (OR)
+ 
+Delay frequency increases substantially as the scheduled departure day progresses. In the 2015 dataset, arrival delay rates rise from 6.88% at 05:00 to 25.47% at 20:00, while departure delay rates rise from 5.58% to 26.95%. Average delays also become larger toward the evening. This pattern indicates that late-day flights experienced substantially more frequent and severe delays, although the analysis does not by itself establish the underlying cause.
+
+🔎 Investigation 2 : Which Months Stand Out?
+Business Question : Is flight disruption relatively stable throughout 2015, or are certain months noticeably worse?
+
+INSIGHT :
+Jan       Elevated
+Feb       Elevated + cancellation spike
+Mar       Moderate-high
+Apr       Lower
+May       Moderate
+Jun       Peak delay rates
+Jul       Elevated
+Aug       Moderate
+Sep       Low
+Oct       Lowest
+Nov       Moderate
+Dec       Elevated
+
+Monthly disruption varied substantially across 2015. June recorded the highest arrival and departure delay rates at 22.64% and 22.81%, respectively, while October recorded the lowest arrival delay rate at 11.83%. February stood out for cancellations, with a 4.78% cancellation rate and 20,517 cancelled flights. September and October formed the lowest-disruption period, while December showed a renewed increase in delay rates. Because the dataset covers only 2015, these results describe monthly variation within that year rather than establishing recurring seasonality.
+
+
+🔎 Investigation 3: Frequency vs Severity by Airline
+Business question
+
+Do airlines with more frequent delays also experience more severe delays?
+
+
+| Pattern                          | Meaning                                                           |
+| -------------------------------- | ----------------------------------------------------------------- |
+| High frequency + high severity   | Delays occur often and average delay is relatively large          |
+| High frequency + lower severity  | Many flights cross 15 min, but average delay is relatively modest |
+| Lower frequency + high severity  | Fewer flights cross 15 min, but average delays are larger         |
+| Lower frequency + lower severity | Both measures are relatively low                                  |
+
+
+INSIGHT : Airline delay frequency and delay severity vary independently across the 2015 network. Airlines with similar delay rates can have substantially different average delay durations. For example, F9 had a 25.32% arrival delay rate with a 12.48-minute average arrival delay, while UA had a similar departure delay rate of 22.76% but a much lower 5.42-minute average arrival delay. NK showed both a high arrival delay rate (28.75%) and high average arrival delay (14.45 minutes), while HA recorded lower values on both measures. This demonstrates why airline reliability should be analyzed using multiple dimensions rather than a single delay-rate metric.
+
+
+
+🔎 Investigation 4: Does Airport Volume Relate to Reliability?
+
+Do larger/busier airports actually have better or worse reliability?
+
+Airport flight volume alone does not consistently correspond to reliability. Airports with similar or very different operating volumes can show substantially different delay and cancellation patterns.
+Investigation #3
+
+We found:
+
+Delay frequency ≠ delay severity
+
+Investigation #4
+
+Now we're finding:
+
+Airport volume ≠ reliability
+
+But with volume investigation :
+Higher-volume airports in the 2015 dataset tended to experience higher departure-delay frequency and greater average departure delays. However, cancellation rates did not increase with volume and were lowest in the highest-volume group. This suggests that airport volume is associated with certain forms of disruption, but does not consistently explain overall reliability.
+
+
+🔎 Investigation 5: What Causes the Most Delay?
+
+explain all delay causes 
+
+Business question
+
+Which delay causes contribute the largest number of delay minutes across the 2015 network?
+
+| Delay cause       | Total delay minutes | Contribution |
+| ----------------- | ------------------: | -----------: |
+| **Late Aircraft** |          24,961,931 |   **39.84%** |
+| **Airline**       |          20,172,956 |   **32.20%** |
+| **Air System**    |          14,335,762 |   **22.88%** |
+| Weather           |           3,100,233 |        4.95% |
+| Security          |              80,985 |        0.13% |
+
+
+Delay minutes were highly concentrated among a few recorded causes in 2015. Late-aircraft delays contributed the largest share at 39.84%, followed by airline-related delays at 32.20% and air-system delays at 22.88%. Together, late-aircraft and airline-related delays accounted for 72.04% of attributed delay minutes, while weather accounted for 4.95%.
+
+
+
+🔎 Investigation 6: Why are flights cancelled?
+
+ Business question
+
+Which recorded cancellation reasons contributed most to cancelled flights in 2015?
+
+Cancellation patterns differed substantially from delay patterns. Weather was the dominant recorded cancellation reason in 2015, accounting for 54.35% of cancelled flights, followed by airline/carrier reasons at 28.11% and air-system reasons at 17.52%. Security-related cancellations were negligible at 0.02%.
+
+
+
+🔎 Investigation 7: Does the Day of the Week Affect Reliability?
+
+Business question
+
+Does flight reliability vary depending on the day of the week?
+
+Day	Arrival Delay Rate	Departure Delay Rate	Cancellation Rate
+Monday	19.01%	18.89%	2.43%
+Tuesday	17.57%	17.39%	1.78%
+Wednesday	17.46%	17.18%	1.25%
+Thursday	19.20%	18.62%	1.41%
+Friday	18.39%	18.18%	1.02%
+Saturday	15.33%	15.78%	1.25%
+Sunday	17.58%	17.79%	1.61%
+
+INSIGHT:
+Flight reliability varied across the week. Monday and Thursday had relatively higher arrival-delay rates at 19.01% and 19.20%, while Saturday had the lowest at 15.33%. Cancellation rates also varied, with Monday recording the highest at 2.43% and Friday the lowest at 1.02%. However, the differences do not form a simple weekday pattern, so day of week alone does not explain flight reliability.
+
+
+🔎 Investigation 8: Are Weather Disruptions Concentrated in Particular Months?
+
+Business question
+
+Are weather-related delays and cancellations evenly distributed throughout the year?
+
+Month	Weather Delay Minutes	Weather Cancellations	Weather Cancellation Rate
+Jan	263,087	7,020	1.49%
+Feb	411,265	15,447	3.60%
+Mar	228,661	6,864	1.36%
+Apr	221,590	1,789	0.37%
+May	336,555	2,780	0.56%
+Jun	380,699	3,325	0.66%
+Jul	232,468	882	0.17%
+Aug	265,792	1,310	0.26%
+Sep	137,043	505	0.11%
+Oct	109,225	977	0.20%
+Nov	186,950	2,339	0.50%
+Dec	326,898	5,613	1.17%
+
+INSIGHT:
+Weather-related disruption was not evenly distributed across 2015. February stood out sharply, with 15,447 weather cancellations and a 3.60% weather-cancellation rate, the highest of any month. June also recorded substantial weather-delay minutes at 380,699, while September had the lowest weather-cancellation rate at 0.11%. This shows that weather disruption varied considerably by month, particularly for cancellations.
+
+
+🔎 Investigation 9: How Much Do Flights Recover From Departure Delay?
+
+Business question
+
+When a flight leaves late, how often does it reduce some of that delay before arriving?
+
+Pattern	Meaning
+High recovery rate + high minutes recovered	Many delayed flights recover a meaningful amount of time
+High recovery rate + low minutes recovered	Recovery happens frequently but is relatively small
+Low recovery rate + high minutes recovered	Recovery happens less often, but can be substantial
+Low recovery rate + negative/low recovery	Delays are generally not reduced before arrival
+
+INSIGHT:
+Airlines differed substantially in their ability to recover departure delays before arrival. UA recorded a 78.59% recovery rate and recovered an average of 9.73 minutes, while DL and WN also recovered delays on more than 74% of delayed departures. HA had a much lower recovery rate of 33.29%, with an average recovery of -1.31 minutes. This shows that delay recovery is a separate dimension of operational performance and should not be inferred from delay frequency alone.
+
+Important: Here, "recovered" means the arrival delay was smaller than the departure delay. It does not necessarily mean the flight arrived on time.
+
+
+
+🔎 Investigation 10: Which Routes Experience the Most Disruption?
+
+Business question
+
+Does flight reliability vary substantially between different airport-to-airport routes?
+
+Route = Origin Airport → Destination Airport
+
+The analysis looks at:
+
+Arrival delay rate
+Departure delay rate
+Cancellation rate
+Average arrival delay
+Average departure delay
+Flight volume
+
+INSIGHT:
+Route-level performance varied substantially across the 2015 network. Even heavily travelled routes showed different delay and cancellation patterns. For example, ATL → LGA had a 22.94% arrival-delay rate and 2.81% cancellation rate, while ATL → CLT had a lower 14.13% arrival-delay rate and 0.59% cancellation rate. Some routes also showed particularly high cancellation rates, such as CLE → LGA at 8.24% and BNA → LGA at 6.59%. This indicates that disruption can vary considerably by specific route, and route volume alone does not explain reliability.
+
+
+

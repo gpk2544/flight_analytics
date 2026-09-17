@@ -1,0 +1,299 @@
+Absolutely. Here are **only the SQL queries** from the Airline Performance file, with all Python, Dash, Plotly, and comments removed.
+
+## 1. Airline Filter Options
+
+```sql
+SELECT
+    IATA_CODE AS airline_code,
+    AIRLINE AS airline_name
+FROM airlines
+ORDER BY AIRLINE;
+```
+
+## 2. Airline Names Query
+
+```sql
+SELECT
+    IATA_CODE AS airline_code,
+    AIRLINE AS airline_name
+FROM airlines;
+```
+
+## 3. Airline Performance Matrix
+
+```sql
+SELECT
+    airline_code,
+
+    SUM(total_flights)
+        AS total_flights,
+
+    SUM(operated_flights)
+        AS operated_flights,
+
+    SUM(delayed_flights)
+        AS delayed_flights,
+
+    SUM(departure_delayed_flights)
+        AS departure_delayed_flights,
+
+    SUM(cancelled_flights)
+        AS cancelled_flights,
+
+    SUM(diverted_flights)
+        AS diverted_flights,
+
+    SUM(delayed_flights) * 100.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS arrival_delay_rate,
+
+    SUM(departure_delayed_flights) * 100.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS departure_delay_rate,
+
+    SUM(cancelled_flights) * 100.0
+        / NULLIF(
+            SUM(total_flights),
+            0
+        )
+        AS cancellation_rate,
+
+    SUM(sum_arrival_delay) * 1.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS avg_arrival_delay,
+
+    SUM(sum_departure_delay) * 1.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS avg_departure_delay
+
+FROM dashboard_airlines
+
+{where_clause}
+
+GROUP BY
+    airline_code
+
+ORDER BY
+    arrival_delay_rate;
+```
+
+## 4. Airline Reliability Ranking
+
+```sql
+SELECT
+    airline_code,
+
+    SUM(total_flights)
+        AS total_flights,
+
+    SUM(operated_flights)
+        AS operated_flights,
+
+    SUM(delayed_flights)
+        AS delayed_flights,
+
+    (
+        SUM(operated_flights)
+        -
+        SUM(delayed_flights)
+    ) * 100.0
+
+    / NULLIF(
+        SUM(operated_flights),
+        0
+    )
+
+        AS on_time_rate
+
+FROM dashboard_airlines
+
+{where_clause}
+
+GROUP BY
+    airline_code
+
+HAVING
+    SUM(operated_flights) >= 1000
+
+ORDER BY
+    on_time_rate DESC;
+```
+
+## 5. Flight Volume vs Reliability
+
+```sql
+SELECT
+    airline_code,
+
+    SUM(total_flights)
+        AS total_flights,
+
+    SUM(operated_flights)
+        AS operated_flights,
+
+    SUM(delayed_flights)
+        AS delayed_flights,
+
+    SUM(cancelled_flights)
+        AS cancelled_flights,
+
+    SUM(delayed_flights) * 100.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS arrival_delay_rate,
+
+    (
+        SUM(operated_flights)
+        -
+        SUM(delayed_flights)
+    ) * 100.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS on_time_rate,
+
+    SUM(cancelled_flights) * 100.0
+        / NULLIF(
+            SUM(total_flights),
+            0
+        )
+        AS cancellation_rate
+
+FROM dashboard_airlines
+
+{where_clause}
+
+GROUP BY
+    airline_code;
+```
+
+## 6. Monthly Airline Performance
+
+```sql
+SELECT
+    airline_code,
+
+    month,
+
+    SUM(operated_flights)
+        AS operated_flights,
+
+    SUM(delayed_flights)
+        AS delayed_flights,
+
+    SUM(departure_delayed_flights)
+        AS departure_delayed_flights,
+
+    SUM(delayed_flights) * 100.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS arrival_delay_rate,
+
+    SUM(departure_delayed_flights) * 100.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS departure_delay_rate
+
+FROM dashboard_airlines
+
+{where_clause}
+
+GROUP BY
+    airline_code,
+    month
+
+ORDER BY
+    month;
+```
+
+## 7. Airline Delay Cause Profile
+
+```sql
+SELECT
+    airline_code,
+
+    SUM(air_system_delay)
+        AS air_system_delay,
+
+    SUM(security_delay)
+        AS security_delay,
+
+    SUM(airline_delay)
+        AS airline_delay,
+
+    SUM(late_aircraft_delay)
+        AS late_aircraft_delay,
+
+    SUM(weather_delay)
+        AS weather_delay
+
+FROM dashboard_airlines
+
+{where_clause}
+
+GROUP BY
+    airline_code;
+```
+
+## 8. Dynamic Filter Conditions
+
+The `{where_clause}` in the queries is generated from these SQL conditions.
+
+### Multiple airline selection
+
+```sql
+WHERE airline_code IN (
+    :airline_0,
+    :airline_1,
+    :airline_2
+)
+```
+
+The actual number of parameters changes depending on how many airlines are selected.
+
+### Month range
+
+```sql
+WHERE month BETWEEN :month_start AND :month_end
+```
+
+### Airline + month
+
+```sql
+WHERE airline_code IN (
+    :airline_0,
+    :airline_1
+)
+AND month BETWEEN :month_start AND :month_end
+```
+
+So this file contains **7 actual SELECT queries**:
+
+1. Airline filter options
+2. Airline names
+3. Performance matrix
+4. Reliability ranking
+5. Volume vs reliability
+6. Monthly performance
+7. Delay cause profile
+
+And the reusable dynamic filter logic is **`WHERE airline_code IN (...)` + `month BETWEEN ...`**.

@@ -1,0 +1,280 @@
+sql_queries_d3
+
+Yep. Here are **only the SQL queries** from the Airport Performance file.
+
+## 1. Airport Filter Options
+
+```sql
+SELECT
+    IATA_CODE AS airport_code,
+    AIRPORT AS airport_name,
+    CITY AS city,
+    STATE AS state
+FROM airports
+ORDER BY AIRPORT;
+```
+
+## 2. Base Airport Performance Query
+
+```sql
+SELECT
+    airport_code,
+
+    SUM(total_flights)
+        AS total_flights,
+
+    SUM(operated_flights)
+        AS operated_flights,
+
+    SUM(cancelled_flights)
+        AS cancelled_flights,
+
+    SUM(on_time_departures)
+        AS on_time_departures,
+
+    SUM(delayed_departures)
+        AS delayed_departures,
+
+    SUM(diverted_flights)
+        AS diverted_flights,
+
+    SUM(sum_arrival_delay)
+        AS total_arrival_delay,
+
+    SUM(sum_departure_delay)
+        AS total_departure_delay,
+
+    SUM(delayed_departures) * 100.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS departure_delay_rate,
+
+    (
+        SUM(operated_flights)
+        -
+        SUM(delayed_departures)
+    ) * 100.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS departure_on_time_rate,
+
+    SUM(cancelled_flights) * 100.0
+        / NULLIF(
+            SUM(total_flights),
+            0
+        )
+        AS cancellation_rate,
+
+    SUM(sum_arrival_delay) * 1.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS avg_arrival_delay,
+
+    SUM(sum_departure_delay) * 1.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS avg_departure_delay
+
+FROM dashboard_airports
+
+{where_clause}
+
+GROUP BY
+    airport_code;
+```
+
+## 3. Airport Details
+
+```sql
+SELECT
+    IATA_CODE AS airport_code,
+    AIRPORT AS airport_name,
+    CITY AS city,
+    STATE AS state,
+    LATITUDE AS latitude,
+    LONGITUDE AS longitude
+FROM airports;
+```
+
+## 4. Airport Reliability Ranking
+
+```sql
+SELECT
+    airport_code,
+
+    SUM(total_flights)
+        AS total_flights,
+
+    SUM(operated_flights)
+        AS operated_flights,
+
+    SUM(on_time_departures)
+        AS on_time_departures,
+
+    SUM(delayed_departures)
+        AS delayed_departures,
+
+    SUM(on_time_departures) * 100.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS departure_on_time_rate
+
+FROM dashboard_airports
+
+{where_clause}
+
+GROUP BY
+    airport_code
+
+HAVING
+    SUM(operated_flights) >= 1000
+
+ORDER BY
+    departure_on_time_rate DESC;
+```
+
+## 5. Airport Volume vs Reliability
+
+```sql
+SELECT
+    airport_code,
+
+    SUM(total_flights)
+        AS total_flights,
+
+    SUM(operated_flights)
+        AS operated_flights,
+
+    SUM(on_time_departures)
+        AS on_time_departures,
+
+    SUM(delayed_departures)
+        AS delayed_departures,
+
+    SUM(cancelled_flights)
+        AS cancelled_flights,
+
+    SUM(on_time_departures) * 100.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS departure_on_time_rate,
+
+    SUM(cancelled_flights) * 100.0
+        / NULLIF(
+            SUM(total_flights),
+            0
+        )
+        AS cancellation_rate
+
+FROM dashboard_airports
+
+{where_clause}
+
+GROUP BY
+    airport_code;
+```
+
+## 6. Airport Performance Over Time
+
+```sql
+SELECT
+    airport_code,
+
+    month,
+
+    SUM(operated_flights)
+        AS operated_flights,
+
+    SUM(on_time_departures)
+        AS on_time_departures,
+
+    SUM(delayed_departures)
+        AS delayed_departures,
+
+    SUM(on_time_departures) * 100.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS departure_on_time_rate,
+
+    SUM(delayed_departures) * 100.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS departure_delay_rate,
+
+    SUM(sum_arrival_delay) * 1.0
+        / NULLIF(
+            SUM(operated_flights),
+            0
+        )
+        AS avg_arrival_delay
+
+FROM dashboard_airports
+
+{where_clause}
+
+GROUP BY
+    airport_code,
+    month
+
+ORDER BY
+    month;
+```
+
+## 7. Dynamic Filter Conditions
+
+### Multiple airport selection
+
+```sql
+WHERE airport_code IN (
+    :airport_0,
+    :airport_1,
+    :airport_2
+)
+```
+
+The number of parameters changes based on the airports selected.
+
+### Month range
+
+```sql
+WHERE month BETWEEN :month_start AND :month_end
+```
+
+### Airport + month
+
+```sql
+WHERE airport_code IN (
+    :airport_0,
+    :airport_1
+)
+AND month BETWEEN :month_start AND :month_end
+```
+
+### Total SQL query count
+
+This file has **6 actual `SELECT` queries**:
+
+1. Airport filter options
+2. Base airport performance
+3. Airport details
+4. Airport reliability ranking
+5. Airport volume vs reliability
+6. Airport performance over time
+
+Plus the reusable dynamic `WHERE` conditions.
