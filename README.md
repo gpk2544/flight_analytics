@@ -125,11 +125,21 @@ A key design decision was to keep analytical definitions and business logic prim
 
 ## 📚 Dataset
 
-**Dataset:** US DOT Flight Delays (2015)
+**Dataset Name:** Flight Delays and Cancellations (2015)
 
-**Source:** [Kaggle - Flight Delays](https://www.kaggle.com/datasets/usdot/flight-delays)
+**Source:** US Department of Transportation (US DOT)
 
-The dataset contains flight information including airlines, airports, schedules, arrival and departure delays, cancellations, and delay causes.
+**Download:** [Flight Delays Dataset on Kaggle](https://www.kaggle.com/datasets/usdot/flight-delays)
+
+The dataset contains flight records for 2015, covering:
+
+- **Flights:** Scheduled and actual departure and arrival information.
+- **Airlines:** Airline identifiers and flight operations.
+- **Airports:** Origin and destination airport details.
+- **Delays:** Departure delays, arrival delays, and different delay causes.
+- **Cancellations:** Cancellation status and cancellation reasons.
+
+The original dataset contains approximately **5.8 million flight records** and was used as the primary data source for the project's SQL analysis and dashboard.
 
 ---
 
@@ -212,7 +222,7 @@ The dashboard helps explore these patterns through interactive filters and visua
 | Project Name | Flight Analytics |
 | Project Type | End-to-End Data Analytics Project |
 | Domain | Aviation Analytics |
-| Dataset | US DOT Flight Delays (2015) |
+| Dataset | [US DOT Flight Delays (2015)](https://www.kaggle.com/datasets/usdot/flight-delays) |
 | Dataset Size | 5.8 Million+ Records |
 | Database | MySQL |
 | Programming Language | Python |
